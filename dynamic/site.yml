@@ -1,0 +1,29 @@
+# Динамическая конфигурация: маршрут /test-1 -> контейнер сайта
+http:
+  routers:
+    vlada-test:
+      rule: "PathPrefix(`/test-1`)"
+      entryPoints:
+        - web
+      service: vlada-site
+      middlewares:
+        - test-1-slash    # /test-1 -> /test-1/ (чтобы относительные пути к assets резолвились)
+        - test-1-strip    # срезаем префикс, nginx получает /
+
+  middlewares:
+    test-1-strip:
+      stripPrefix:
+        prefixes:
+          - "/test-1"
+    test-1-slash:
+      redirectRegex:
+        regex: "^(https?://[^/]+/test-1)$"
+        replacement: "${1}/"
+        permanent: false
+
+  services:
+    vlada-site:
+      loadBalancer:
+        servers:
+          # имя = container_name сайта из ../vlada/docker-compose.yml
+          - url: "http://vlada-physics:80"

@@ -1,0 +1,19 @@
+# Статическая конфигурация Traefik (базовый dev-прокси)
+entryPoints:
+  web:
+    address: ":80"
+
+api:
+  dashboard: true
+  insecure: true          # дашборд на :8080 — только для dev, в проде убрать
+
+providers:
+  docker:
+    exposedByDefault: false   # роутим только то, что помечено явно
+    network: traefik
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+log:
+  level: INFO

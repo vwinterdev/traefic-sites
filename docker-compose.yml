@@ -1,0 +1,19 @@
+services:
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"        # web entrypoint
+      - "8080:8080"    # dashboard (dev)
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - traefik
+
+# эта сеть создаётся здесь; сайт цепляется к ней как external
+networks:
+  traefik:
+    name: traefik
